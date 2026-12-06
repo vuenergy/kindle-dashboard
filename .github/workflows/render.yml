@@ -41,7 +41,7 @@ jobs:
         run: |
           if [ -z "$PAGES_PATH" ]; then echo "Thieu secret PAGES_PATH"; exit 1; fi
           mkdir -p "_site/$PAGES_PATH"
-          python render.py --out "_site/$PAGES_PATH/kindle.png"
+          python render.py --extra-rotations --out "_site/$PAGES_PATH/kindle.png"
           printf '<!doctype html><title>Kindle</title>' > _site/index.html
           touch _site/.nojekyll
 

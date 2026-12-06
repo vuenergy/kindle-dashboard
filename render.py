@@ -353,6 +353,8 @@ def main():
     ap.add_argument("--out", default="kindle.png")
     ap.add_argument("--now", help="gia lap thoi diem, vd 2026-12-07T09:30:00+07:00")
     ap.add_argument("--rotate", type=int, default=0, help="xoay anh neu Kindle can (90/180/270)")
+    ap.add_argument("--extra-rotations", action="store_true",
+                    help="luu them ban xoay 90 va 270 (ten-90.png, ten-270.png) cho Kindle ve man hinh ngang")
     args = ap.parse_args()
 
     data = load_data(args)
@@ -363,6 +365,11 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     img.save(args.out, optimize=True)
     print("Da ve", args.out, img.size)
+    if args.extra_rotations:
+        base, ext = os.path.splitext(args.out)
+        for deg in (90, 270):
+            img.rotate(deg, expand=True).save(f"{base}-{deg}{ext}", optimize=True)
+        print("Da ve them ban xoay 90/270")
 
 
 if __name__ == "__main__":
