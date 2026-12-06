@@ -51,7 +51,8 @@ def parse_time(s):
     if not s:
         return None
     try:
-        return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(VN)
+        t = datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(VN)
+        return (t + timedelta(seconds=30)).replace(second=0, microsecond=0)  # 19:59:59 -> 20:00
     except ValueError:
         return None
 
