@@ -1,0 +1,5 @@
+*.png
+_site/
+__pycache__/
+config.json
+.env

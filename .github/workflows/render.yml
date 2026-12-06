@@ -1,0 +1,60 @@
+name: Ve anh Kindle dashboard
+
+# Gio cron tinh theo UTC. Viet Nam = UTC + 7.
+#   */15 1-16 * * *  -> 08:00 den 23:45 gio VN, 15 phut/lan
+#   0 17,21 * * *    -> 00:00 va 04:00 gio VN (ban dem 4 tieng/lan)
+# Luu y: GitHub co the chay tre 5-20 phut so voi lich khi he thong dong.
+on:
+  schedule:
+    - cron: '*/15 1-16 * * *'
+    - cron: '0 17,21 * * *'
+  workflow_dispatch:        # nut "Run workflow" de chay tay
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cai Pillow
+        run: pip install pillow
+
+      - name: Ve anh tu du lieu Apps Script
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          READ_TOKEN: ${{ secrets.READ_TOKEN }}
+          PAGES_PATH: ${{ secrets.PAGES_PATH }}
+        run: |
+          if [ -z "$PAGES_PATH" ]; then echo "Thieu secret PAGES_PATH"; exit 1; fi
+          mkdir -p "_site/$PAGES_PATH"
+          python render.py --out "_site/$PAGES_PATH/kindle.png"
+          printf '<!doctype html><title>Kindle</title>' > _site/index.html
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
